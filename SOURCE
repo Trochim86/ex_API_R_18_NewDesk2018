@@ -1,0 +1,22 @@
+		public void NewDesk()
+		{
+			UIDocument uidoc = this.ActiveUIDocument;
+			Document doc = this.ActiveUIDocument.Document;
+			
+			Level l = new FilteredElementCollector(doc).OfClass(typeof(Level)).Cast<Level>().OrderBy(q => q.Elevation).First();
+			Family f = new FilteredElementCollector(doc).OfClass(typeof(Family)).FirstOrDefault(q => q.Name == "Desk") as Family;
+			FamilySymbol fs = f.GetFamilySymbolIds().Select(q => doc.GetElement(q)).First(q => q.Name == "72\" x 36\"") as FamilySymbol;
+
+			XYZ point = uidoc.Selection.PickPoint("Pick point");
+			
+			using (Transaction t = new Transaction(doc,"Create Family Instance"))
+			{
+				t.Start();
+				
+				if (!fs.IsActive)
+					fs.Activate();
+				
+				FamilyInstance fi = doc.Create.NewFamilyInstance(point, fs, l, Autodesk.Revit.DB.Structure.StructuralType.NonStructural);
+				t.Commit();
+			}
+		}
